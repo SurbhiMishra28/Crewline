@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F2B2E"><meta name="robots" content="noindex"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/css/app.css"><script src="/js/theme.js"></script>
+<title>Crewline dashboard</title>
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn burger" id="burger" aria-label="Open company chart" aria-expanded="false" aria-controls="drawer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <a class="wordmark" href="/app.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0F2B2E"/><g stroke="#6FA396" stroke-width="1.8"><path d="M32 19L16 45M32 19V45M32 19L48 45"/></g><circle cx="32" cy="19" r="7.4" fill="#F4B63F"/><g fill="#EEF3F1"><circle cx="16" cy="45" r="4.8"/><circle cx="32" cy="45" r="4.8"/><circle cx="48" cy="45" r="4.8"/></g></svg> Crewline</a>
+  <span class="grow"></span>
+  <span class="mode" id="mode" title="Which model is doing the work">Connecting…</span>
+  <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+<aside class="drawer" id="drawer" aria-label="Company chart">
+  <h2>The company <button class="icon-btn burger" id="closeDrawer" aria-label="Close company chart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+  <div class="chart" id="chart"><div class="skel"></div><div class="skel"></div></div>
+  <div class="auto">
+    <label class="sw"><input type="checkbox" id="apOn"> Autopilot</label>
+    <p class="hint">Starts new work only when your approval queue is empty, up to the daily limit. It never ships anything without you.</p>
+    <div class="field"><label for="apLimit">Tasks it may start per day</label><input id="apLimit" type="number" min="1" max="100"></div>
+    <p class="hint" id="apInfo"></p>
+    <button class="btn" id="secBtn">Security and sessions</button>
+    <button class="btn" id="logBtn">Action log</button>
+    <button class="btn" id="backupBtn">Download backup</button>
+    <button class="btn install" hidden>Install app</button>
+    <button class="btn" id="logout">Sign out</button>
+    <p class="side-note" id="who"></p>
+  </div>
+</aside>
+<main>
+  <div class="strip" id="strip">
+    <div class="tile"><b id="s1">0</b><span>Projects in progress</span></div>
+    <div class="tile" id="hot"><b id="s2">0</b><span>Waiting for you</span></div>
+    <div class="tile"><b id="s3">0</b><span>Tasks approved</span></div>
+    <div class="tile"><b id="s4">0</b><span>Tokens used</span></div>
+  </div>
+  <section class="tab on" id="tab-projects" role="tabpanel" aria-label="Projects">
+    <div class="sec">
+      <h2>New client project</h2>
+      <form class="panel form" id="np" style="max-width:none" novalidate>
+        <div class="chips" id="quick" aria-label="Quick fill examples"></div>
+        <div class="field"><label for="client">Client name</label><input id="client" maxlength="80" required></div>
+        <div class="field"><label for="brief">What should the company build?</label><textarea id="brief" maxlength="4000" required></textarea></div>
+        <fieldset class="svc"><legend>Services for this client</legend>
+          <label><input type="checkbox" name="svc" value="seo" checked> SEO</label>
+          <label><input type="checkbox" name="svc" value="gmb_dp" checked> Google Business Profile + DP kit</label>
+          <label><input type="checkbox" name="svc" value="social" checked> Posts, videos + carousels</label>
+          <label><input type="checkbox" name="svc" value="leads" checked> Leads + outreach</label>
+        </fieldset>
+        <p class="hint" style="text-align:left;margin:0">Core build (copy, website or web app, backend, QA, delivery report) is always included. Ask for a website or a web app in the brief.</p>
+        <details class="adv"><summary>Lead search and budget (optional)</summary>
+          <div class="row2">
+            <div class="field"><label for="ltype">Kind of business to pitch</label><input id="ltype" placeholder="cafe" maxlength="60"></div>
+            <div class="field"><label for="larea">City or area</label><input id="larea" placeholder="Noida" maxlength="80"><span class="hint">Leads come only from public OpenStreetMap listings.</span></div>
+            <div class="field"><label for="cap">Token cap for this project</label><input id="cap" type="number" min="5000" step="1000"></div>
+          </div>
+        </details>
+        <p class="err" id="npErr" role="alert"></p>
+        <button class="btn primary" type="submit"><span class="sp" aria-hidden="true"></span>Start project</button>
+      </form>
+    </div>
+    <div class="sec"><h2>Projects</h2><div class="field" style="margin-bottom:.8rem"><label class="sr" for="projSearch">Search projects</label><input id="projSearch" type="search" placeholder="Search projects by name or status"></div><div id="projects"><div class="skel"></div><div class="skel"></div></div></div>
+    <div class="sec"><h2>Company messages <small>who talked to whom</small></h2><div class="panel"><ul class="feed" id="feed" aria-live="polite"></ul></div></div>
+  </section>
+  <section class="tab" id="tab-approvals" role="tabpanel" aria-label="Approvals">
+    <div class="sec"><h2>Approval queue</h2><div id="queue"></div></div>
+    <div class="sec"><h2>Outreach drafts <small>nothing is sent until you approve each one</small></h2><div id="emails"></div></div>
+    <div class="sec"><h2>Lead replies <small>from your inbox</small></h2><div class="acts" style="margin-bottom:.8rem"><button class="btn" id="checkReplies" type="button">Check replies</button></div><div id="replies"></div></div>
+  </section>
+  <section class="tab" id="tab-leads" role="tabpanel" aria-label="Leads">
+    <div class="sec">
+      <h2>Find leads <small>real public business listings</small></h2>
+      <form class="panel form" id="leadForm" style="max-width:none" novalidate>
+        <div class="row2">
+          <div class="field"><label for="leadKind">Kind of business</label><input id="leadKind" placeholder="cafe" maxlength="60" required></div>
+          <div class="field"><label for="leadArea">City or area</label><input id="leadArea" placeholder="Noida" maxlength="80" required></div>
+        </div>
+        <p class="hint">Leads come only from public OpenStreetMap listings. Nothing is sent automatically.</p>
+        <p class="err" id="leadErr" role="alert"></p>
+        <button class="btn primary" type="submit"><span class="sp" aria-hidden="true"></span>Find leads</button>
+      </form>
+    </div>
+    <div class="sec"><h2>Leads <small>found by the sales team</small></h2><div id="leads"></div></div>
+  </section>
+</main>
+</div>
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t1" aria-selected="true" data-tab="projects">Projects</button>
+  <button role="tab" id="t2" aria-selected="false" data-tab="approvals">Approvals<span class="badge zero" id="qBadge"></span></button>
+  <button role="tab" id="t3" aria-selected="false" data-tab="leads">Leads</button>
+</nav>
+<dialog id="dlg"><div id="dlgBody"></div><div class="acts" style="margin-top:1rem"><button class="btn" id="dlgClose">Close</button></div></dialog>
+<dialog id="pwDlg"><form id="pwForm" class="form" style="max-width:none" novalidate>
+  <h2>Confirm it is you</h2><p class="hint" id="pwWhy">Sending an email cannot be undone, so Crewline asks for your password again.</p>
+  <div class="field"><label for="pwIn">Password</label><input id="pwIn" type="password" autocomplete="current-password"></div>
+  <p class="err" id="pwErr" role="alert"></p>
+  <div class="acts"><button class="btn primary" type="submit"><span class="sp" aria-hidden="true"></span>Send this email</button><button class="btn" type="button" id="pwCancel">Cancel</button></div>
+</form></dialog>
+<div class="toast" id="toast" hidden role="status"></div>
+<script src="/js/common.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

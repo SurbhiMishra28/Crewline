@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-dotenv>=1.0
+langchain-openai>=0.1.7
+langchain-core>=0.2
+httpx>=0.27
+pyjwt>=2.8
+pyflakes>=3.2
