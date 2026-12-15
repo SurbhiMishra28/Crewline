@@ -308,8 +308,6 @@ dialog[open]{animation:pop .22s ease}
 .hm-grid .av svg{display:block;width:100%;height:100%}
 .hm-grid button:hover .av,.hm-grid button:focus-visible .av,.hm-grid li.on .av{filter:none;opacity:1;transform:translateY(-8px) scale(1.04)}
 .hm-grid.has-on li:not(.on) .av{opacity:.4}
-.crew .hm-credit{padding:0 clamp(1rem,4vw,3rem) 1.6rem;max-width:1240px;margin:0 auto;font-size:.82rem;color:#A8C3BC}
-.crew .hm-credit a{color:#EEF3F1}
 .cf{text-transform:capitalize;position:fixed;left:0;top:0;z-index:50;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:var(--cursor);color:#3B2A00;display:grid;place-items:center;text-align:center;
   font:600 .78rem/1.2 var(--f-body);padding:.6rem;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .cf.show{opacity:1}

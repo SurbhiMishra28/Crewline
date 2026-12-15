@@ -1,5 +1,5 @@
 // App shell only. Anything under /api/ is never cached or intercepted.
-const VERSION = 'crewline-shell-v7';
+const VERSION = 'crewline-shell-v8';
 const SHELL = ['/', '/js/theme.js', '/login.html', '/app.html', '/css/app.css', '/js/common.js', '/js/landing.js', '/js/login.js', '/js/app.js',
   '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
 
