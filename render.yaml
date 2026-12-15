@@ -45,6 +45,10 @@ services:
         value: imap.gmail.com
       - key: IMAP_PORT
         value: "993"
+      - key: IMAP_USER
+        sync: false
+      - key: IMAP_PASS
+        sync: false
       - key: FOLLOWUP_DAYS
         value: "3"
       - key: DATA_DIR
