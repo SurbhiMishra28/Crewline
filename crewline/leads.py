@@ -20,10 +20,13 @@ def find(kind, area, limit=8):
                       params={"q": f"{kind} in {area}", "format": "jsonv2", "extratags": 1, "limit": 20})
         r.raise_for_status()
         time.sleep(1.1)  # Nominatim usage policy: max 1 request per second
+        data = r.json()
     except Exception:
         return []
     out, seen = [], set()
-    for it in r.json():
+    for it in (data if isinstance(data, list) else []):
+        if not isinstance(it, dict):
+            continue
         name = (it.get("name") or "").strip()
         if not name or name.lower() in seen:
             continue

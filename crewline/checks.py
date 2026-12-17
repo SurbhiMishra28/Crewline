@@ -73,7 +73,7 @@ def _html(name, code, known):
     for r in p.refs:
         if r.startswith(EXTERNAL) or not r.strip():
             continue
-        path = r.split("#")[0].split("?")[0].lstrip("./")
+        path = re.sub(r"^(\./)+", "", r.split("#")[0].split("?")[0]).lstrip("/")
         if path and not path.endswith("/") and path not in known:
             errs.append(f"links to {r}, which does not exist")
     if miss:
@@ -87,7 +87,8 @@ def _js(name, code):
         return [_item(name, "node --check", "skipped", "node is not installed on this server")]
     with tempfile.TemporaryDirectory() as d:
         f = f"{d}/x.js"
-        open(f, "w", encoding="utf-8").write(code)
+        with open(f, "w", encoding="utf-8") as fp:
+            fp.write(code)
         try:
             r = subprocess.run([node, "--check", f], capture_output=True, text=True, timeout=20)
         except subprocess.TimeoutExpired:
@@ -139,7 +140,8 @@ def _security(name, code):
     bad = []
     if SECRET_RE.search(code):
         bad.append("looks like a secret or API key")
-    for secret in (C.LLM_API_KEY, C.RESEND_API_KEY, C.CEO_PASSWORD):
+    for secret in (C.LLM_API_KEY, C.LLM_FALLBACK_API_KEY, C.RESEND_API_KEY, C.CEO_PASSWORD, C.CEO_PASSWORD_HASH,
+                   C.SMTP_PASS, C.IMAP_PASS, C.S3_ACCESS_KEY, C.S3_SECRET_KEY, C.JWT_SECRET):
         if secret and len(secret) > 7 and secret in code:
             bad.append("contains one of your configured secrets")
             break

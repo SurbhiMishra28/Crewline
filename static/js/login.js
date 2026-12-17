@@ -6,11 +6,7 @@
   try { const n = sessionStorage.getItem('crewline_notice'); if (n) { $('notice').textContent = n; $('notice').hidden = false; sessionStorage.removeItem('crewline_notice'); } } catch (e) {}
   // ----- already signed in? -----
   try { const r = await fetch('/api/session', { credentials: 'same-origin' }); if (r.ok) return location.replace('/app.html'); } catch (e) {}
-  try {
-    const h = await (await fetch('/api/health')).json();
-    if (h.totp_required) $('codeField').hidden = false;
-    if (!h.login_configured) { err.textContent = 'Login is not set up yet. ' + (h.login_problem || '') + ' Fix your .env and restart the server.'; go.disabled = true; }
-  } catch (e) { err.textContent = 'Cannot reach the server.'; }
+  try { const r = await fetch('/api/health'); if (!r.ok) throw new Error(); } catch (e) { err.textContent = 'Cannot reach the server.'; }
   // ----- show/hide password, caps lock -----
   $('eye').onclick = () => { const s = $('pw').type === 'password'; $('pw').type = s ? 'text' : 'password'; $('eye').textContent = s ? 'Hide' : 'Show'; $('eye').setAttribute('aria-pressed', s); $('eye').setAttribute('aria-label', s ? 'Hide password' : 'Show password'); };
   $('pw').addEventListener('keyup', e => { $('caps').textContent = e.getModifierState && e.getModifierState('CapsLock') ? 'Caps Lock is on.' : ''; });

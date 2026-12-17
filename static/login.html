@@ -12,22 +12,23 @@
     <a class="wordmark" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0F2B2E"/><g stroke="#6FA396" stroke-width="1.8"><path d="M32 19L16 45M32 19V45M32 19L48 45"/></g><circle cx="32" cy="19" r="7.4" fill="#F4B63F"/><g fill="#EEF3F1"><circle cx="16" cy="45" r="4.8"/><circle cx="32" cy="45" r="4.8"/><circle cx="48" cy="45" r="4.8"/></g></svg> Crewline</a>
     <div>
       <h1>Your company is waiting on you.</h1>
-      <p>Twelve AI employees, one approver. Sign in to see what they finished while you were away.</p>
+      <p>Thirteen AI roles, one approver. Sign in to see what they finished while you were away.</p>
       <ul class="trust"><li>Session cookie the page's scripts cannot read</li><li>Optional two-step code from your authenticator app</li><li>Signs you out automatically when you go idle</li></ul>
     </div>
     <p style="font-size:.85rem">Free to run. Nothing ships without you.</p>
   </aside>
   <main class="auth-card">
     <div style="display:flex;justify-content:space-between;align-items:center"><a class="wordmark" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0F2B2E"/><g stroke="#6FA396" stroke-width="1.8"><path d="M32 19L16 45M32 19V45M32 19L48 45"/></g><circle cx="32" cy="19" r="7.4" fill="#F4B63F"/><g fill="#EEF3F1"><circle cx="16" cy="45" r="4.8"/><circle cx="32" cy="45" r="4.8"/><circle cx="48" cy="45" r="4.8"/></g></svg> Crewline</a><button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
-    <h2>CEO sign in</h2>
-    <p class="hint">Use the email and password from your server settings.</p>
+    <h2>Sign in</h2>
+    <p class="hint">Use the email and password for your Crewline account.</p>
     <p class="notice" id="notice" hidden role="status"></p>
     <form class="form" id="f" novalidate>
       <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
       <div class="field"><label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" required><button type="button" class="icon-btn" id="eye" aria-label="Show password" aria-pressed="false">Show</button></div><p class="caps" id="caps" aria-live="polite"></p></div>
-      <div class="field" id="codeField" hidden><label for="code">6-digit code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*"><span class="hint">From your authenticator app.</span></div>
+      <div class="field" id="codeField"><label for="code">6-digit code (if enabled)</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*"><span class="hint">Only for accounts with two-step login.</span></div>
       <p class="err" id="err" role="alert"></p>
       <button class="btn primary" id="go" type="submit"><span class="sp" aria-hidden="true"></span><span id="goTxt">Sign in</span></button>
+      <a class="hint" href="/signup.html">New here? Create an account</a>
       <a class="hint" href="/">Back to the front page</a>
     </form>
   </main>

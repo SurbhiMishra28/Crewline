@@ -150,7 +150,16 @@ Open http://localhost:8000 and sign in at http://localhost:8000/login.html.
 | `FOLLOWUP_DAYS` | 3 | Days before a follow-up draft is created for an unanswered sent email |
 | `CHROME_PATH` | auto | Chrome/Edge path for screenshot previews (auto-detected when empty) |
 | `LEADS_USER_AGENT` | Crewline/1.0 (contact: CEO_EMAIL) | User-Agent sent to OpenStreetMap Nominatim. It must include a real contact email or Nominatim returns 403. |
-| `DATA_DIR` | ./data | Folder for the SQLite database and approved client files |
+| `DATA_DIR` | ./data | Folder for the SQLite database and local client files |
+| `DATABASE_URL` | empty | Postgres connection string (`postgres://...`). Empty = local SQLite |
+| `SIGNUP_ENABLED` | true | Allow public signup at `/signup.html` |
+| `RUN_WORKER` | true | Run the persistent job worker inside the app process |
+| `SALES_EMAIL` | sales@crewline.app | Contact address in the plan upgrade dialog |
+| `S3_BUCKET` | empty | S3-compatible bucket for approved client files. Empty = local `DATA_DIR` |
+| `S3_ENDPOINT` | empty | S3-compatible endpoint URL |
+| `S3_REGION` | auto | S3 region |
+| `S3_ACCESS_KEY` | empty | S3 access key |
+| `S3_SECRET_KEY` | empty | S3 secret key |
 
 ### Model modes
 
@@ -165,9 +174,10 @@ Open http://localhost:8000 and sign in at http://localhost:8000/login.html.
 
 ## 3. Security model
 
-Crewline has one human user. Every `/api` route except `/api/health` and
-`/api/login` needs the CEO session. There is no route for an agent to approve,
-send or save anything.
+Each workspace has one owner account. Every `/api` route except `/api/health`,
+`/api/plans`, `/api/login` and `/api/signup` needs a signed-in session, and every
+query is filtered by the session's `tenant_id`. There is no route for an agent to
+approve, send or save anything.
 
 | Layer | Implementation |
 |---|---|
@@ -184,19 +194,22 @@ send or save anything.
 | Hard check | HTML/JS/Python/CSS/JSON validation + secret and `eval` scan |
 | Audit | Sign-ins, failures, approvals, rejections and emails go to the action log |
 
-`password_problem()` rejects plain `CEO_PASSWORD` values under 12 characters
-or known placeholders. A valid `CEO_PASSWORD_HASH` skips this length rule.
+Signup passwords must be at least 8 characters and not a common phrase.
+The legacy single-workspace seed from `CEO_EMAIL` / `CEO_PASSWORD` still
+requires 12+ characters (a valid `CEO_PASSWORD_HASH` skips that rule).
 
 ---
 
 ## 4. REST API
 
-All routes except `/api/health` and `/api/login` require the session cookie.
+All routes except `/api/health`, `/api/plans`, `/api/login` and `/api/signup` require the session cookie.
 Non-GET calls also need `X-CSRF-Token` matching the `crewline_csrf` cookie.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/health` | Health, login configured, TOTP required, LLM live |
+| GET | `/api/health` | Health and whether signup is open |
+| GET | `/api/plans` | Public plan list and upgrade contact |
+| POST | `/api/signup` | `{email, password, company?, name?}` → creates a workspace + owner and signs in |
 | POST | `/api/login` | `{email, password, code?}` → sets session + CSRF cookies |
 | POST | `/api/logout` | Revokes the current session |
 | GET | `/api/session` | Current session info |
@@ -241,11 +254,34 @@ Non-GET calls also need `X-CSRF-Token` matching the `crewline_csrf` cookie.
 | `replies` | id, msg_id, from_addr, subject, body, received_at |
 | `sessions` | id, jti, created_at, last_seen, expires_at, ip, ua, revoked |
 | `login_attempts` | id, ts, ip, kind, ok |
-| `settings` | key, value (JSON) |
+| `tenants` | id, name, plan, created_at |
+| `users` | id, tenant_id, email, name, password (scrypt), totp_secret, totp_last, created_at, last_login_at |
+| `settings` | tenant_id, key, value (JSON) |
+| `jobs` | id, tenant_id, kind, ref, payload, status, attempts, available_at, locked_at, error, created_at |
 
 Project status values: `queued`, `planning`, `active`, `completed`,
 `paused_cap`, `error`.
 Task status values: `pending`, `working`, `awaiting`, `approved`, `error`.
+All workspace tables carry `tenant_id`. Workspace rows never cross tenants.
+
+### Plans and limits
+
+| Plan | Price | Active projects | Default / max tokens per project | Emails per day |
+|---|---|---|---|---|
+| Free | $0 | 1 | 50,000 / 75,000 | 5 |
+| Starter | $29 | 5 | 150,000 / 250,000 | 20 |
+| Pro | $99 | 25 | 500,000 / 1,000,000 | 100 |
+
+Plan limits live in `crewline/plans.py`. Change a workspace plan with
+`python -m crewline.admin set-plan <email> <free|starter|pro>`.
+
+### Jobs and workers
+
+Background work (`plan`, `task`, `autopilot`, `followups`) is stored in the `jobs`
+table. The worker thread (`crewline/worker.py`) claims ready jobs; on Postgres it
+uses `FOR UPDATE SKIP LOCKED` so several server instances do not run the same job.
+A `kind, ref` unique partial index stops duplicate pending jobs. Failed jobs are
+marked `error`. Stale `working` jobs are released after 5 minutes.
 
 ---
 

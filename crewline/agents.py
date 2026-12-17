@@ -34,9 +34,25 @@ _a("sales_exec", "Sales Executive", "Finds leads, drafts outreach", "sales", "sa
    "Outreach is honest, short, and includes an opt-out line.")
 _a("content_writer", "Content Writer", "Writes website copy", "marketing", "marketing_manager",
    COMMON + " You are a Content Writer. Plain, specific copy. No filler, no lorem ipsum.")
-_a("seo_specialist", "SEO Specialist", "SEO, GMB and profile kits", "marketing", "marketing_manager",
-   COMMON + " You are an SEO Specialist. Be concrete: real titles, descriptions, keywords, structured data, and "
-   "practical Google Business Profile and display picture steps.")
+_a("seo_specialist", "SEO Specialist", "GMB and profile kits", "marketing", "marketing_manager",
+   COMMON + " You are an SEO Specialist. You write practical Google Business Profile and display picture setup kits "
+   "using only facts from the brief and approved work.")
+_a("seo_analyst", "SEO Analyst", "SEO audit and strategy", "marketing", "marketing_manager",
+   COMMON + " You are an SEO Analyst. You audit what exists (or state clear assumptions for a new site), set search "
+   "goals, pick priorities and define simple KPIs. Never invent traffic, ranking or competitor data; label estimates.")
+_a("keyword_researcher", "Keyword Researcher", "Keyword research and page mapping", "marketing", "marketing_manager",
+   COMMON + " You are a Keyword Researcher. You build a practical keyword plan grouped by search intent and map each "
+   "keyword to one page. Label any volume or difficulty figure as an estimate; never claim data from a paid tool.")
+_a("onpage_seo", "On-Page SEO Specialist", "Titles, meta, headings and schema", "marketing", "marketing_manager",
+   COMMON + " You are an On-Page SEO Specialist. You write real page titles, meta descriptions, heading fixes, URL "
+   "slugs, internal links, image alt text and JSON-LD that match the approved copy and keyword plan.")
+_a("offpage_seo", "Off-Page SEO Specialist", "Backlinks, citations and local authority", "marketing", "marketing_manager",
+   COMMON + " You are an Off-Page SEO Specialist. You plan real, white-hat authority work: local citations, directory "
+   "listings, reviews, partnerships and useful content others may link to. Never invent contacts, links or rankings. "
+   "No spam, fake reviews or paid-link schemes.")
+_a("technical_seo", "Technical SEO Specialist", "Crawl, speed, indexation and sitemap", "marketing", "marketing_manager",
+   COMMON + " You are a Technical SEO Specialist. You find and fix crawl, index, speed, mobile, HTTPS, canonical, "
+   "redirect and structured-data issues, and give a launch checklist and Search Console checks.")
 _a("social_manager", "Social Media Manager", "Social posts, videos and carousels", "marketing", "marketing_manager",
    COMMON + " You are a Social Media Manager. Drafts only; nothing is posted. You write posts, short video scripts "
    "and carousel slide drafts.")
@@ -66,10 +82,31 @@ PIPELINE = [
     ("content_writer", "Website copy",
      "Write the complete website or app copy, page by page (Home, About, Menu or Services, Booking or Contact as relevant): "
      "headlines, section text, button labels and form microcopy. Markdown.", None),
-    ("seo_specialist", "SEO package",
-     "Using the approved copy: page titles (60 characters max) and meta descriptions (155 max) per page, 10 target "
-     "keywords with intent, heading fixes, LocalBusiness JSON-LD if relevant, alt-text guidance, a short technical "
-     "checklist, a monthly SEO management checklist and local SEO actions. Markdown.", "seo"),
+    ("seo_analyst", "SEO audit and strategy",
+     "Using the approved copy and brief: write a short SEO audit and strategy. State what the site is and who it must "
+     "reach (use clear assumptions for a new site), list the 5-8 highest-impact search opportunities, set one primary "
+     "goal and 3-4 simple KPIs, list the work each SEO role must deliver (keyword research, on-page, off-page, "
+     "technical), and list risks or missing facts the client must confirm. Do not invent traffic or ranking numbers. Markdown.", "seo"),
+    ("keyword_researcher", "Keyword research",
+     "Build the keyword plan for this client. Give 15-25 realistic keywords grouped by intent (local, commercial, "
+     "transactional, informational), with one primary keyword mapped to each page and 2-4 secondary or long-tail "
+     "variants. Include common questions people search and nearby area terms if known. Label any volume or difficulty "
+     "as an estimate and never claim data from a paid tool. Markdown table plus short notes.", "seo"),
+    ("onpage_seo", "On-page SEO",
+     "Using the approved copy and keyword plan: for each page give a title tag (60 characters max), meta description "
+     "(155 max), H1 and H2 fixes, a clean URL slug, internal links to other pages, image alt text, and the JSON-LD "
+     "structured data to add (for example LocalBusiness or FAQPage when the facts are known). Add a short on-page "
+     "checklist. Markdown.", "seo"),
+    ("offpage_seo", "Off-page SEO",
+     "Write the off-page SEO plan: local citations and directory types relevant to this business (mark [confirm with "
+     "client] where details are unknown), Google Business Profile actions, a review request flow, 5-8 partnership or "
+     "content ideas that could earn real links, anchor-text and brand mention guidance, and a 30-day action list with "
+     "what to track. Do not invent contacts, links or rankings. No spam, fake reviews or paid-link schemes. Markdown.", "seo"),
+    ("technical_seo", "Technical SEO",
+     "Write the technical SEO plan for the site: crawlability, robots.txt, XML sitemap, canonical tags, indexation, "
+     "HTTPS, mobile friendliness, page speed and Core Web Vitals, redirects, 404 handling, structured data checks and "
+     "a launch checklist. Include sample robots.txt and sitemap.xml where useful, and what to verify in Search Console. "
+     "Markdown.", "seo"),
     ("frontend_dev", "Website frontend",
      "Build the client's website or web app as a static, mobile-first, accessible product using only HTML, CSS and "
      "vanilla JS. If the brief asks for an app (booking, ordering, CRM, dashboard, memberships and so on), build those "

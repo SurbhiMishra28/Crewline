@@ -81,11 +81,11 @@
     };
     add('ceo', 'You, the CEO', [0, 3.6, 0], C.exec, .5, 15);
     add('orch', 'Orchestrator', [0, 2.2, 0], C.orch, .38, 13, 'ceo');
-    [['Sales Manager', C.sales, ['Sales Executive']], ['Marketing Manager', C.marketing, ['Content Writer', 'SEO Specialist', 'Social Media']],
+    [['Sales Manager', C.sales, ['Sales Executive']], ['Marketing Manager', C.marketing, ['Content Writer', 'SEO Analyst', 'Keyword Research', 'On-Page SEO', 'Off-Page SEO', 'Technical SEO', 'SEO Specialist', 'Social Media']],
      ['Engineering Manager', C.engineering, ['Frontend Dev', 'Backend Dev', 'QA Engineer']], ['AI Team Lead', C.ai, ['AI Engineer']]].forEach(([m, col, kids], i) => {
-      const a = i / 4 * Math.PI * 2 + .4, R = 2.6, mk = 'm' + i;
+      const a = i / 4 * Math.PI * 2 + .4, R = 2.6, mk = 'm' + i, step = kids.length > 1 ? Math.min(.42, 2.5 / (kids.length - 1)) : .42;
       add(mk, m, [Math.cos(a) * R, .5, Math.sin(a) * R], col, .3, 11, 'orch');
-      kids.forEach((k, j) => { const aa = a + (j - (kids.length - 1) / 2) * .42, RR = 4.2; add(mk + k, k, [Math.cos(aa) * RR, -1.9, Math.sin(aa) * RR], col, .2, 10, mk); });
+      kids.forEach((k, j) => { const aa = a + (j - (kids.length - 1) / 2) * step, RR = 4.2; add(mk + k, k, [Math.cos(aa) * RR, -1.9, Math.sin(aa) * RR], col, .2, 10, mk); });
     });
     // data pulses travelling along the reporting lines
     const pulses = [], pg = new THREE.SphereGeometry(.07, 10, 8), pm = new THREE.MeshBasicMaterial({ color: 0xF4B63F });
@@ -126,7 +126,8 @@
   const DEFAULT = 'Meet the crew';
   const D = { sales: ['#E0A31F', '#7A5600'], marketing: ['#DA5F7E', '#7A2540'], engineering: ['#3A87AD', '#173F55'], ai: ['#7B6BD0', '#32286E'], exec: ['#F4B63F', '#7A5600'] };
   const CREW = [['Orchestrator', 'Runs the company for you', 'exec'], ['Sales Manager', 'Leads sales', 'sales'], ['Sales Executive', 'Finds leads, drafts outreach', 'sales'],
-    ['Marketing Manager', 'Leads marketing', 'marketing'], ['Content Writer', 'Writes the website copy', 'marketing'], ['SEO Specialist', 'Titles, keywords, structure', 'marketing'], ['Social Media Manager', 'Launch posts and calendar', 'marketing'],
+    ['Marketing Manager', 'Leads marketing', 'marketing'], ['Content Writer', 'Writes the website copy', 'marketing'],
+    ['SEO Analyst', 'SEO audit, strategy and KPIs', 'marketing'], ['Keyword Researcher', 'Keyword plan mapped to pages', 'marketing'], ['On-Page SEO Specialist', 'Titles, meta, headings and schema', 'marketing'], ['Off-Page SEO Specialist', 'Citations, reviews and links plan', 'marketing'], ['Technical SEO Specialist', 'Crawl, speed, index and sitemap', 'marketing'], ['SEO Specialist', 'Google Business Profile and DP kits', 'marketing'], ['Social Media Manager', 'Launch posts and calendar', 'marketing'],
     ['Engineering Manager', 'Leads engineering', 'engineering'], ['Frontend Developer', 'Builds the website', 'engineering'], ['Backend Developer', 'Builds the API', 'engineering'], ['QA Engineer', 'Tests and reports', 'engineering'],
     ['AI Team Lead', 'Leads AI work', 'ai'], ['AI Engineer', 'Builds the FAQ assistant', 'ai']];
   const avatar = (name, dept) => {
@@ -168,4 +169,44 @@
     sec.addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; if (!on) { x = tx; y = ty; } });
     sec.addEventListener('pointerleave', () => { on = false; cf.classList.remove('show'); cancelAnimationFrame(raf); raf = 0; });
   }
+})();
+
+
+// ---- signed-in users: show Dashboard and Sign out in the header ----
+(function () {
+  var dash = document.getElementById('navDash'), out = document.getElementById('navOut');
+  var signIn = document.getElementById('navIn'), start = document.getElementById('navStart');
+  if (!dash || !out || !signIn || !start) return;
+  fetch('/api/session', { credentials: 'same-origin' }).then(function (r) {
+    if (!r.ok) return;
+    [signIn, start].forEach(function (el) { el.hidden = true; });
+    [dash, out].forEach(function (el) { el.hidden = false; });
+  }).catch(function () {});
+  out.addEventListener('click', async function () {
+    out.disabled = true;
+    var c = ((document.cookie.split('; ').find(function (r) { return r.startsWith('crewline_csrf='); }) || '').split('=')[1]) || '';
+    try {
+      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': c } });
+    } catch (e) {}
+    location.reload();
+  });
+})();
+
+
+// ---- landing navbar: mobile hamburger menu ----
+(function () {
+  var nav = document.getElementById('siteNav'), btn = document.getElementById('navBurger');
+  if (!nav || !btn) return;
+  function set(open) {
+    nav.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(!nav.classList.contains('open')); });
+  nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', function (e) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) set(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  addEventListener('resize', function () { if (innerWidth >= 720) set(false); });
 })();

@@ -2,27 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F2B2E"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/css/app.css"><script src="/js/theme.js"></script>
-<title>Crewline: a software company with one human</title>
+<title>Crewline: your own AI software company</title>
 <meta name="description" content="Crewline runs a software company made of AI agents. You are the CEO and the only human. Nothing ships without your approval.">
 </head>
 <body>
 <header class="site-head" id="head">
   <a class="wordmark" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0F2B2E"/><g stroke="#6FA396" stroke-width="1.8"><path d="M32 19L16 45M32 19V45M32 19L48 45"/></g><circle cx="32" cy="19" r="7.4" fill="#F4B63F"/><g fill="#EEF3F1"><circle cx="16" cy="45" r="4.8"/><circle cx="32" cy="45" r="4.8"/><circle cx="48" cy="45" r="4.8"/></g></svg> Crewline</a>
-  <nav><a class="btn" href="/login.html">Sign in</a><button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></nav>
+  <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="siteNav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav id="siteNav"><a class="btn" id="navDash" href="/app.html" hidden>Dashboard</a><button class="btn" id="navOut" type="button" hidden>Sign out</button><a class="btn" id="navIn" href="/login.html">Sign in</a><a class="btn primary" id="navStart" href="/signup.html">Start free</a><button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></nav>
 </header>
 
 <section class="hero">
   <div>
     <h1><span class="w"><i style="--i:0">A</i></span><span class="w"><i style="--i:1">software</i></span><span class="w"><i style="--i:2">company</i></span><span class="w"><i style="--i:3">with</i></span><span class="w"><i style="--i:4">exactly</i></span><span class="w"><i style="--i:5">one</i></span><span class="w"><i style="--i:6">human.</i></span></h1>
-    <p class="lede">An orchestrator, four managers and eight AI employees take on your client projects. They plan, build, test and review. You approve every piece before it is saved, sent or shipped.</p>
+    <p class="lede">An orchestrator, four managers and thirteen AI employees take on your client projects. Eighteen AI roles in all. They plan, build, test and review. You approve every piece before it is saved, sent or shipped.</p>
     <div class="cta">
-      <a class="btn primary" href="/login.html">Open the dashboard <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn primary" href="/signup.html">Start free <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn" href="#pricing">See plans</a>
       <a class="btn" href="#who">See who works here</a>
       <button class="btn install" hidden>Install app</button>
     </div>
   </div>
   <div class="stage" id="stage">
-    <canvas id="gl" role="img" aria-label="A rotating chart of the company: you at the top, the orchestrator, four managers, and eight employees below them"></canvas>
+    <canvas id="gl" role="img" aria-label="A rotating chart of the company: you at the top, the orchestrator, four managers, and thirteen employees below them"></canvas>
     <p class="fallback">The 3D chart needs WebGL. The full org chart is listed below.</p>
     <div class="ticker" id="ticker" aria-hidden="true"></div>
   </div>
@@ -30,22 +32,22 @@
 
 <section class="block" style="padding-block:1rem 3rem">
   <div class="stats rv">
-    <div><b data-count="12">12</b><span>AI roles on the payroll</span></div>
+    <div><b data-count="18">18</b><span>AI roles on the payroll</span></div>
     <div><b data-count="1">1</b><span>human, and it is you</span></div>
     <div><b><span style="color:inherit;font:inherit">$</span><span data-count="0">0</span></b><span>to run it on free tiers</span></div>
   </div>
 </section>
 
-<div class="marq" aria-hidden="true"><div><span>Groq free tier</span><span>Ollama on your laptop</span><span>FastAPI</span><span>LangChain</span><span>SQLite</span><span>Render free hosting</span><span>Resend drafts</span><span>Installable PWA</span><span>Groq free tier</span><span>Ollama on your laptop</span><span>FastAPI</span><span>LangChain</span><span>SQLite</span><span>Render free hosting</span><span>Resend drafts</span><span>Installable PWA</span></div></div>
+<div class="marq" aria-hidden="true"><div><span>Separate workspaces</span><span>Postgres storage</span><span>FastAPI</span><span>LangChain</span><span>Object storage</span><span>Installable PWA</span><span>Groq and Ollama models</span><span>Plans and limits</span><span>Separate workspaces</span><span>Postgres storage</span><span>FastAPI</span><span>LangChain</span><span>Object storage</span><span>Installable PWA</span><span>Groq and Ollama models</span><span>Plans and limits</span></div></div>
 
 <section class="block" id="who">
-  <h2 class="rv">Twelve AI roles, one approver.</h2>
+  <h2 class="rv">Eighteen AI roles, one approver.</h2>
   <p class="sub rv" style="--d:1">You manage the Orchestrator. It manages the four department managers. Each manager reviews their team’s work before it reaches you.</p>
   <div class="roster">
     <div class="dept rv" style="--c:var(--sales)"><div><h3><i></i>Sales</h3><p class="mgr">Sales Manager</p></div>
       <ul><li><b>Sales Executive</b> <span>finds leads in public business listings and drafts outreach emails and call scripts</span></li></ul></div>
     <div class="dept rv" style="--c:var(--marketing)"><div><h3><i></i>Marketing</h3><p class="mgr">Marketing Manager</p></div>
-      <ul><li><b>Content Writer</b> <span>website and app copy</span></li><li><b>SEO Specialist</b> <span>SEO, Google Business Profile and DP profile kits</span></li><li><b>Social Media Manager</b> <span>posts, video scripts, carousels and a calendar</span></li></ul></div>
+      <ul><li><b>Content Writer</b> <span>website and app copy</span></li><li><b>SEO Analyst</b> <span>SEO audit, strategy, goals and KPIs</span></li><li><b>Keyword Researcher</b> <span>keyword plan grouped by intent and mapped to pages</span></li><li><b>On-Page SEO Specialist</b> <span>titles, meta descriptions, headings, links and schema</span></li><li><b>Off-Page SEO Specialist</b> <span>citations, reviews, partnerships and backlink plan</span></li><li><b>Technical SEO Specialist</b> <span>crawl, speed, indexation, sitemap and launch checks</span></li><li><b>SEO Specialist</b> <span>Google Business Profile and DP profile kits</span></li><li><b>Social Media Manager</b> <span>posts, video scripts, carousels and a calendar</span></li></ul></div>
     <div class="dept rv" style="--c:var(--engineering)"><div><h3><i></i>Engineering</h3><p class="mgr">Engineering Manager</p></div>
       <ul><li><b>Frontend Developer</b> <span>websites and web apps</span></li><li><b>Backend Developer</b> <span>bookings, menus, app data and other APIs</span></li><li><b>QA Engineer</b> <span>test plan and defect report</span></li></ul></div>
     <div class="dept rv" style="--c:var(--ai)"><div><h3><i></i>AI</h3><p class="mgr">AI Team Lead</p></div>
@@ -80,16 +82,45 @@
   <div class="rules">
     <div class="rv"><b>Checked before you see it</b><span>Generated code is linted or parsed and scanned for secrets. You see the real result, not a promise that it is done.</span></div>
     <div class="rv" style="--d:1"><b>Drafts, never sends</b><span>Outreach emails wait for your approval one by one, and sending asks for your password again. Calls are scripts for you to make.</span></div>
-    <div class="rv" style="--d:2"><b>Locked down and capped</b><span>One CEO login with optional two-step codes, sessions you can revoke, a token and cost cap per project, and a log of every agent action.</span></div>
+    <div class="rv" style="--d:2"><b>Locked down and capped</b><span>Each workspace has its own login and data. Sessions can be revoked. Every project has a token and cost cap, and every agent action is logged.</span></div>
+  </div>
+</section>
+
+<section class="block" id="pricing">
+  <h2 class="rv">Simple plans for every workspace.</h2>
+  <p class="sub rv" style="--d:1">Start free. Upgrade when you need more active projects, tokens and email drafts. At launch, plan changes are handled by our team.</p>
+  <div class="plans">
+    <article class="plan rv">
+      <h3>Free</h3>
+      <p class="price"><b>$0</b><span>/ month</span></p>
+      <p class="sum">Try your first client project.</p>
+      <ul><li>1 active project</li><li>50,000 tokens per project</li><li>5 emails a day</li></ul>
+      <a class="btn primary" href="/signup.html">Start free</a>
+    </article>
+    <article class="plan rv" style="--d:1">
+      <h3>Starter</h3>
+      <p class="price"><b>$29</b><span>/ month</span></p>
+      <p class="sum">For a small agency with a few clients.</p>
+      <ul><li>5 active projects</li><li>150,000 tokens per project</li><li>20 emails a day</li></ul>
+      <a class="btn" href="/signup.html">Start free, then upgrade</a>
+    </article>
+    <article class="plan featured rv" style="--d:2">
+      <span class="plan-tag">Best value</span>
+      <h3>Pro</h3>
+      <p class="price"><b>$99</b><span>/ month</span></p>
+      <p class="sum">For a busy team running many projects.</p>
+      <ul><li>25 active projects</li><li>500,000 tokens per project</li><li>100 emails a day</li></ul>
+      <a class="btn primary" href="/signup.html">Start free, then upgrade</a>
+    </article>
   </div>
 </section>
 
 <div class="endcap"><section class="block">
   <h2 class="rv">Hire a company that asks before it acts.</h2>
-  <p class="rv" style="--d:1">Runs on free tiers: Groq or Ollama for the models, SQLite for storage, Render for hosting.</p>
-  <a class="btn primary rv" style="--d:2" href="/login.html">Sign in as CEO <span class="arr" aria-hidden="true">→</span></a>
+  <p class="rv" style="--d:1">Your workspace keeps its own clients, projects and files. Nothing ships without your approval.</p>
+  <a class="btn primary rv" style="--d:2" href="/signup.html">Create your workspace <span class="arr" aria-hidden="true">→</span></a>
 </section></div>
-<footer class="foot">Crewline. Built to run at zero cost.</footer>
+<footer class="foot">Crewline. Your own AI software company.</footer>
 <script src="/js/common.js"></script>
 <script src="/js/landing.js"></script>
 </body>

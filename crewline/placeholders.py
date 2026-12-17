@@ -16,7 +16,7 @@ def make(agent, kind, user, ctx):
     client = ctx.get("client", "the client")
     if kind == "plan":
         return json.dumps({
-            "plan": f"> {BANNER}\n\n## Plan for {client}\n1. Marketing writes copy, SEO, social posts, video scripts, carousels, GMB and DP kit.\n"
+            "plan": f"> {BANNER}\n\n## Plan for {client}\n1. Marketing writes copy, SEO audit, keyword research, on-page SEO, off-page SEO, technical SEO, social posts, video scripts, carousels, GMB and DP kit.\n"
                     "2. Engineering builds the website or web app frontend and backend.\n"
                     "3. AI adds an FAQ assistant.\n4. QA reports.\n5. Sales drafts outreach from real public listings.\n6. Orchestrator delivers.",
             "briefs": {k: f"[placeholder] {k} brief for {client}." for k in
@@ -48,7 +48,10 @@ def make(agent, kind, user, ctx):
                 "NO PUBLIC LISTINGS FOUND. No drafts were created; set a business type and area and run again.")
         return (_doc("Leads and outreach drafts", client, [note]) +
                 "\nDRAFTS_JSON:\n```json\n" + json.dumps(drafts, indent=2) + "\n```\n\nCALL_SCRIPT:\n[placeholder] Hi, this is ... from Crewline.\n")
-    titles = {"content_writer": "Website copy", "seo_specialist": "SEO package", "qa_engineer": "QA report",
+    titles = {"content_writer": "Website copy", "seo_specialist": "Google Business Profile and DP kit",
+              "seo_analyst": "SEO audit and strategy", "keyword_researcher": "Keyword research",
+              "onpage_seo": "On-page SEO", "offpage_seo": "Off-page SEO", "technical_seo": "Technical SEO",
+              "qa_engineer": "QA report",
               "social_manager": "Launch social posts", "orchestrator": "Final delivery report"}
     m = re.search(r"YOUR TASK: ([^\n]+)", user or "")
     title = m.group(1).strip() if m else titles.get(agent, "Report")

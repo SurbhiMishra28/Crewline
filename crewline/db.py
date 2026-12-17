@@ -1,42 +1,59 @@
+"""Database helper. Uses Postgres when DATABASE_URL is set, otherwise local SQLite.
+SQL in this project uses `?` placeholders; they are translated for Postgres automatically."""
 import json
 import sqlite3
 import threading
 from datetime import datetime, timezone
 
-from .config import DB_PATH
+from . import config as C
 
 _lock = threading.RLock()
 _conn = None
+_pg = False
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS tenants(
+  id {pk}, name TEXT, plan TEXT DEFAULT 'free', created_at TEXT);
+CREATE TABLE IF NOT EXISTS users(
+  id {pk}, tenant_id INTEGER, email TEXT UNIQUE, name TEXT, password TEXT,
+  totp_secret TEXT, totp_last INTEGER DEFAULT 0, created_at TEXT, last_login_at TEXT);
 CREATE TABLE IF NOT EXISTS projects(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, client TEXT, brief TEXT, lead_type TEXT, lead_area TEXT, services TEXT,
+  id {pk}, tenant_id INTEGER DEFAULT 1, client TEXT, brief TEXT, lead_type TEXT, lead_area TEXT, services TEXT,
   status TEXT, plan TEXT, briefs TEXT, tokens_used INTEGER DEFAULT 0, token_cap INTEGER,
-  cost_used REAL DEFAULT 0, cost_cap REAL, created_at TEXT, updated_at TEXT);
+  cost_used REAL DEFAULT 0, cost_cap REAL, created_at TEXT, updated_at TEXT,
+  payment_status TEXT DEFAULT 'unpaid', payment_link TEXT, payment_ref TEXT, payment_paid_at TEXT, price_inr INTEGER,
+  payment_qr TEXT);
 CREATE TABLE IF NOT EXISTS tasks(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, idx INTEGER, agent TEXT, title TEXT,
+  id {pk}, tenant_id INTEGER DEFAULT 1, project_id INTEGER, idx INTEGER, agent TEXT, title TEXT,
   instruction TEXT, status TEXT, output TEXT, review TEXT, checks TEXT, files TEXT, meta TEXT,
   feedback TEXT, attempts INTEGER DEFAULT 0, rejections INTEGER DEFAULT 0, started_at TEXT, finished_at TEXT);
 CREATE TABLE IF NOT EXISTS messages(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, ts TEXT, sender TEXT, receiver TEXT, text TEXT);
+  id {pk}, tenant_id INTEGER DEFAULT 1, project_id INTEGER, ts TEXT, sender TEXT, receiver TEXT, text TEXT);
 CREATE TABLE IF NOT EXISTS actions(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, project_id INTEGER, task_id INTEGER, agent TEXT,
+  id {pk}, tenant_id INTEGER DEFAULT 1, ts TEXT, project_id INTEGER, task_id INTEGER, agent TEXT,
   action TEXT, detail TEXT, tokens INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS emails(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, project_id INTEGER, task_id INTEGER, lead TEXT, to_addr TEXT,
-  subject TEXT, body TEXT, phone TEXT, website TEXT, call_script TEXT, status TEXT, error TEXT,
+  id {pk}, tenant_id INTEGER DEFAULT 1, project_id INTEGER, task_id INTEGER, lead TEXT, to_addr TEXT,
+  subject TEXT, body TEXT, phone TEXT, website TEXT, call_script TEXT, whatsapp_msg TEXT, status TEXT, error TEXT,
   created_at TEXT, sent_at TEXT, follow_up_of INTEGER);
 CREATE TABLE IF NOT EXISTS replies(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, msg_id TEXT UNIQUE, from_addr TEXT, subject TEXT, body TEXT, received_at TEXT);
+  id {pk}, tenant_id INTEGER DEFAULT 1, msg_id TEXT, from_addr TEXT, subject TEXT, body TEXT, received_at TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_replies_msg ON replies(tenant_id, msg_id);
 CREATE TABLE IF NOT EXISTS leads(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, address TEXT, website TEXT, email TEXT, phone TEXT,
+  id {pk}, tenant_id INTEGER DEFAULT 1, name TEXT, address TEXT, website TEXT, email TEXT, phone TEXT,
   source_url TEXT, lead_type TEXT, lead_area TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS sessions(
-  id INTEGER PRIMARY KEY AUTOINCREMENT, jti TEXT UNIQUE, created_at REAL, last_seen REAL, expires_at REAL,
-  ip TEXT, ua TEXT, revoked INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS login_attempts(id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, ip TEXT, kind TEXT, ok INTEGER);
+  id {pk}, jti TEXT UNIQUE, user_id INTEGER DEFAULT 1, tenant_id INTEGER DEFAULT 1, created_at REAL,
+  last_seen REAL, expires_at REAL, ip TEXT, ua TEXT, revoked INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS login_attempts(id {pk}, ts REAL, ip TEXT, kind TEXT, ok INTEGER);
 CREATE INDEX IF NOT EXISTS idx_attempts ON login_attempts(ok, ts);
-CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS settings(
+  tenant_id INTEGER DEFAULT 1, key TEXT, value TEXT, PRIMARY KEY(tenant_id, key));
+CREATE TABLE IF NOT EXISTS jobs(
+  id {pk}, tenant_id INTEGER DEFAULT 0, kind TEXT, ref TEXT, payload TEXT, status TEXT DEFAULT 'pending',
+  attempts INTEGER DEFAULT 0, available_at REAL DEFAULT 0, locked_at REAL, error TEXT, created_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_jobs_claim ON jobs(status, available_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_jobs_ref ON jobs(kind, ref) WHERE status IN ('pending','working');
 """
 
 
@@ -44,41 +61,148 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def _connect_sqlite(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    return conn
+
+
+def _connect_pg(url):
+    import psycopg
+    from psycopg.rows import dict_row
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    return psycopg.connect(url, autocommit=True, row_factory=dict_row)
+
+
 def init():
-    global _conn
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    _conn = sqlite3.connect(DB_PATH, check_same_thread=False, isolation_level=None)
-    _conn.row_factory = sqlite3.Row
-    _conn.execute("PRAGMA journal_mode=WAL")
-    _conn.executescript(SCHEMA)
+    global _conn, _pg
+    _pg = C.DATABASE_URL.startswith(("postgres://", "postgresql://"))
+    _conn = _connect_pg(C.DATABASE_URL) if _pg else _connect_sqlite(C.DB_PATH)
+    pk = "INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY" if _pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    schema = SCHEMA.replace("{pk}", pk)
+    with _lock:
+        if _pg:
+            with _conn.cursor() as cur:
+                cur.execute(schema)
+        else:
+            _conn.executescript(schema)
     _migrate()
 
 
+def _cols(table):
+    with _lock:
+        if _pg:
+            with _conn.cursor() as cur:
+                cur.execute("SELECT column_name FROM information_schema.columns WHERE table_name=%s", (table,))
+                return [r["column_name"] for r in cur.fetchall()]
+        return [r[1] for r in _conn.execute(f"PRAGMA table_info({table})").fetchall()]
+
+
 def _add_col(table, col, decl):
-    cols = [r[1] for r in _conn.execute(f"PRAGMA table_info({table})").fetchall()]
-    if col not in cols:
+    if col not in _cols(table):
         try:
-            _conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-        except sqlite3.OperationalError:
+            _exec(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+        except Exception:
             pass
 
 
 def _migrate():
-    """Add columns that newer versions need to an existing database."""
-    for col, decl in (("phone", "TEXT"), ("website", "TEXT"), ("call_script", "TEXT"), ("follow_up_of", "INTEGER")):
+    """Add columns and tables that newer versions need to an existing database."""
+    for table in ("projects", "tasks", "messages", "actions", "emails", "replies", "leads"):
+        _add_col(table, "tenant_id", "INTEGER DEFAULT 1")
+    _add_col("sessions", "user_id", "INTEGER DEFAULT 1")
+    _add_col("sessions", "tenant_id", "INTEGER DEFAULT 1")
+    for col, decl in (("phone", "TEXT"), ("website", "TEXT"), ("call_script", "TEXT"), ("whatsapp_msg", "TEXT"), ("follow_up_of", "INTEGER")):
         _add_col("emails", col, decl)
     _add_col("projects", "services", "TEXT")
     _add_col("leads", "source_url", "TEXT")
+    for col, decl in (("payment_status", "TEXT DEFAULT 'unpaid'"), ("payment_link", "TEXT"),
+                      ("payment_ref", "TEXT"), ("payment_paid_at", "TEXT"), ("price_inr", "INTEGER"),
+                      ("payment_qr", "TEXT")):
+        _add_col("projects", col, decl)
+    # Projects finished before payments existed stay delivered.
+    _exec("UPDATE projects SET payment_status='paid' WHERE status='completed' "
+          "AND (payment_status IS NULL OR payment_status='unpaid')")
+    _fix_replies_unique()
+    # Old single-user settings table had only (key, value). Rebuild it with tenant_id.
+    if "tenant_id" not in _cols("settings"):
+        _exec("ALTER TABLE settings RENAME TO settings_old")
+        _exec("CREATE TABLE settings(tenant_id INTEGER DEFAULT 1, key TEXT, value TEXT, PRIMARY KEY(tenant_id, key))")
+        _exec("INSERT INTO settings(tenant_id,key,value) SELECT 1,key,value FROM settings_old")
+        _exec("DROP TABLE settings_old")
+
+
+def _fix_replies_unique():
+    """Older databases had a global UNIQUE on replies.msg_id. Replace it with (tenant_id, msg_id)."""
+    if _pg:
+        try:
+            _exec("ALTER TABLE replies DROP CONSTRAINT IF EXISTS replies_msg_id_key")
+            _exec("DROP INDEX IF EXISTS replies_msg_id_key")
+        except Exception:
+            pass
+        try:
+            _exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_replies_msg ON replies(tenant_id, msg_id)")
+        except Exception:
+            pass
+        return
+    old = []
+    for ix in _conn.execute("PRAGMA index_list(replies)").fetchall():
+        if ix[2]:
+            cols = [c[2] for c in _conn.execute(f"PRAGMA index_info('{ix[1]}')").fetchall()]
+            if cols == ["msg_id"]:
+                old.append(ix[1])
+    if old:
+        _exec("ALTER TABLE replies RENAME TO replies_old")
+        _exec("CREATE TABLE replies(id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id INTEGER DEFAULT 1, "
+              "msg_id TEXT, from_addr TEXT, subject TEXT, body TEXT, received_at TEXT)")
+        _exec("INSERT INTO replies(id,tenant_id,msg_id,from_addr,subject,body,received_at) "
+              "SELECT id,tenant_id,msg_id,from_addr,subject,body,received_at FROM replies_old")
+        _exec("DROP TABLE replies_old")
+    _exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_replies_msg ON replies(tenant_id, msg_id)")
+
+
+def _q(sql):
+    return sql.replace("?", "%s") if _pg else sql
+
+
+def _exec(sql, args=()):
+    return _conn.execute(_q(sql), tuple(args))
 
 
 def run(sql, args=()):
     with _lock:
-        return _conn.execute(sql, args).lastrowid
+        if _pg:
+            q = sql.strip()
+            returning = q.upper().startswith("INSERT") and "RETURNING" not in q.upper()
+            cur = _conn.cursor()
+            cur.execute(_q(q + (" RETURNING id" if returning else "")), tuple(args))
+            if returning:
+                r = cur.fetchone()
+                return r["id"] if r else 0
+            cur.close()
+            return 0
+        cur = _conn.execute(sql, tuple(args))
+        return cur.lastrowid
+
+
+def insert_ignore(sql, args=()):
+    """INSERT that silently skips rows that break a UNIQUE constraint."""
+    q = sql.strip()
+    if _pg:
+        if "ON CONFLICT" not in q.upper():
+            q = q + " ON CONFLICT DO NOTHING"
+        return run(q, args)
+    if q.upper().startswith("INSERT"):
+        q = "INSERT OR IGNORE" + q[len("INSERT"):]
+    return run(q, args)
 
 
 def rows(sql, args=()):
     with _lock:
-        return [dict(r) for r in _conn.execute(sql, args).fetchall()]
+        return [dict(r) for r in _exec(sql, args).fetchall()]
 
 
 def row(sql, args=()):
@@ -93,11 +217,51 @@ def jload(s, default=None):
         return default
 
 
-def get_setting(key, default=None):
-    r = row("SELECT value FROM settings WHERE key=?", (key,))
+def get_setting(key, default=None, tenant_id=1):
+    r = row("SELECT value FROM settings WHERE tenant_id=? AND key=?", (tenant_id, key))
     return jload(r["value"], default) if r else default
 
 
-def set_setting(key, value):
-    run("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-        (key, json.dumps(value)))
+def execute(sql, args=()):
+    """Run a write that does not return an id. Returns the number of changed rows."""
+    with _lock:
+        if _pg:
+            cur = _conn.cursor()
+            cur.execute(_q(sql), tuple(args))
+            n = cur.rowcount
+            cur.close()
+            return n
+        return _conn.execute(sql, tuple(args)).rowcount
+
+
+def set_setting(key, value, tenant_id=1):
+    execute("INSERT INTO settings(tenant_id,key,value) VALUES(?,?,?) "
+            "ON CONFLICT(tenant_id,key) DO UPDATE SET value=excluded.value",
+            (tenant_id, key, json.dumps(value)))
+
+
+# ---------- persistent job queue ----------
+def claim_job(at):
+    """Take one ready job and mark it working. Safe across worker processes on Postgres."""
+    with _lock:
+        if _pg:
+            r = row(
+                "UPDATE jobs SET status='working', locked_at=?, attempts=attempts+1 "
+                "WHERE id=(SELECT id FROM jobs WHERE status='pending' AND available_at<=? "
+                "ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *", (at, at))
+            return r
+        r = row("SELECT * FROM jobs WHERE status='pending' AND available_at<=? ORDER BY id LIMIT 1", (at,))
+        if not r:
+            return None
+        run("UPDATE jobs SET status='working', locked_at=?, attempts=attempts+1 WHERE id=?", (at, r["id"]))
+        return r
+
+
+def finish_job(jid, error=None):
+    run("UPDATE jobs SET status=?, error=?, locked_at=NULL WHERE id=?",
+        ("error" if error else "done", (error or "")[:500] if error else None, jid))
+
+
+def release_stale_jobs(max_age=300):
+    run("UPDATE jobs SET status='pending', locked_at=NULL WHERE status='working' AND locked_at<?",
+        (datetime.now(timezone.utc).timestamp() - max_age,))

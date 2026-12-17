@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0F2B2E"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="/css/app.css"><script src="/js/theme.js"></script>
+<title>Create your account: Crewline</title>
+<meta name="description" content="Create a Crewline workspace: a software company made of AI agents, with you as the only approver.">
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-art" aria-hidden="false">
+    <a class="wordmark" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0F2B2E"/><g stroke="#6FA396" stroke-width="1.8"><path d="M32 19L16 45M32 19V45M32 19L48 45"/></g><circle cx="32" cy="19" r="7.4" fill="#F4B63F"/><g fill="#EEF3F1"><circle cx="16" cy="45" r="4.8"/><circle cx="32" cy="45" r="4.8"/><circle cx="48" cy="45" r="4.8"/></g></svg> Crewline</a>
+    <div>
+      <h1>Your own AI software company.</h1>
+      <p>Thirteen AI roles plan, build, check and review client work. You approve every piece. Each workspace keeps its data separate.</p>
+      <ul class="trust"><li>Start on the free plan</li><li>No card needed at launch</li><li>Upgrade when you need more projects</li></ul>
+    </div>
+    <p style="font-size:.85rem">Nothing ships without you.</p>
+  </aside>
+  <main class="auth-card">
+    <div style="display:flex;justify-content:space-between;align-items:center"><a class="wordmark" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0F2B2E"/><g stroke="#6FA396" stroke-width="1.8"><path d="M32 19L16 45M32 19V45M32 19L48 45"/></g><circle cx="32" cy="19" r="7.4" fill="#F4B63F"/><g fill="#EEF3F1"><circle cx="16" cy="45" r="4.8"/><circle cx="32" cy="45" r="4.8"/><circle cx="48" cy="45" r="4.8"/></g></svg> Crewline</a><button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+    <h2>Create your account</h2>
+    <p class="hint">Free plan: 1 active project, 50,000 tokens per project, 5 emails a day.</p>
+    <p class="notice" id="notice" hidden role="status"></p>
+    <form class="form" id="f" novalidate>
+      <div class="field"><label for="company">Company or workspace name</label><input id="company" maxlength="80" autocomplete="organization" placeholder="Your company"></div>
+      <div class="field"><label for="name">Your name</label><input id="name" maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+      <div class="field"><label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="icon-btn" id="eye" aria-label="Show password" aria-pressed="false">Show</button></div><span class="hint" style="text-align:left">At least 8 characters.</span><p class="caps" id="caps" aria-live="polite"></p></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn primary" id="go" type="submit"><span class="sp" aria-hidden="true"></span><span id="goTxt">Create account</span></button>
+      <a class="hint" href="/login.html">Already have an account? Sign in</a>
+    </form>
+  </main>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/signup.js"></script>
+</body>
+</html>

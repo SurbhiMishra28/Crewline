@@ -6,3 +6,4 @@ __pycache__/
 .pytest_cache/
 .claude/
 .mcp.json
+server.log

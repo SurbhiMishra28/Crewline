@@ -5,6 +5,14 @@ You enter a client and a brief. The company plans, builds, checks and reviews th
 
 See **[DOCS.md](DOCS.md)** for full project documentation: architecture, API, data model, security, troubleshooting and deployment.
 
+## SaaS mode (multi-tenant)
+- Public signup at `/signup.html`. Each signup creates a workspace (tenant) with its own owner login, projects, leads, emails, files and settings. Every API route is scoped to the signed-in workspace.
+- Plans: **Free** (1 active project, 50,000 tokens per project, 5 emails/day), **Starter** $29 (5 projects, 150,000 tokens, 20 emails/day), **Pro** $99 (25 projects, 500,000 tokens, 100 emails/day). Plan limits are enforced by the API. The dashboard has a **Plan and usage** dialog with a request link. At launch, change a plan with `python -m crewline.admin set-plan <email> <free|starter|pro>`.
+- Storage: set `DATABASE_URL` to use Postgres (SQLite is the local fallback) and set `S3_BUCKET` plus S3 credentials to keep approved client files in S3-compatible object storage (local `data/` fallback).
+- Background work runs from a persistent `jobs` table. A worker loop in the app claims jobs, so work survives restarts and is not run twice across instances on Postgres.
+- Upgrade path: an existing single-user install keeps its data. If the database has no users yet, `CEO_EMAIL` and `CEO_PASSWORD` create one workspace and move old rows into it.
+- A landing pricing section links to signup. Billing is manual at launch; no card is collected.
+
 ```
 CEO (you) > Orchestrator > Sales Manager      > Sales Executive
                          > Marketing Manager  > Content Writer, SEO Specialist, Social Media Manager
@@ -57,7 +65,7 @@ Free-tier limits to know about:
 - **Skiper UI effect:** the landing page's "Meet the crew" row is a plain-JS adaptation of Skiper UI's *Hover members* (skiper6): hovering a portrait rolls the member's name in letter by letter, with a cursor follower on mouse devices. It is a re-implementation of the behaviour, not a copy of Skiper's source. The page credit line was removed at the owner's request; check Skiper UI's licence before publishing. Keyboard focus and touch taps trigger it too, and it is static under reduced motion.
 
 ## Security
-Crewline has one human user, so authorization is simple and strict: **every `/api` route except `/api/health` and `/api/login` needs the CEO's session, and no endpoint exists for an agent to approve, send or save anything.**
+Each workspace has one owner sign-in (the customer), so authorization is strict: **every `/api` route except `/api/health`, `/api/plans`, `/api/login` and `/api/signup` needs a signed-in session, every query is filtered by the session's workspace, and no endpoint exists for an agent to approve, send or save anything.**
 
 | Layer | What it does |
 |---|---|
