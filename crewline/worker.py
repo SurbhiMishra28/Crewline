@@ -42,7 +42,7 @@ def start():
         if _thread and _thread.is_alive():
             return
         _stop.clear()
-        _thread = threading.Thread(target=_run, name="crewline-worker", daemon=True)
+        _thread = threading.Thread(target=_run, name="crewline-worker")
         _thread.start()
 
 
